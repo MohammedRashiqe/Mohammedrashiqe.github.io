@@ -278,6 +278,10 @@ mark.todo-inline { background: var(--todo-bg); color: var(--todo-ink); border: 1
   font-family: "Anek Malayalam"; font-weight: 400; font-style: normal; font-display: swap;
   src: url("../fonts/AnekMalayalam-Regular.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Anek Malayalam"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/AnekMalayalam-SemiBold.woff2") format("woff2");
+}
 :lang(ml) { font-family: "Anek Malayalam", "Noto Sans Malayalam", "Nirmala UI", Kartika, var(--sans); }
 
 .count {
@@ -286,25 +290,29 @@ mark.todo-inline { background: var(--todo-bg); color: var(--todo-ink); border: 1
 }
 h2 .count { margin-left: auto; }
 
-/* Each book: text on the left (Book / Author / Published), cover on the right, every cover the same size */
-.books { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); }
+/* Each book: cover on the left (every cover the same size), details on the right */
+.books { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
 .book {
-  display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; padding: 1rem 1.1rem;
+  display: flex; gap: 1rem; align-items: flex-start; padding: 0.9rem;
   background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.book .meta { flex: 1 1 auto; min-width: 0; }
-.book p { margin: 0 0 0.4rem; line-height: 1.5; overflow-wrap: anywhere; }
-.book .label { font-weight: 600; color: var(--navy); }
-.book .when { margin-top: 1.1rem; }
-.book-note { font-size: 0.85rem; color: var(--muted); }
-.book .cover { flex: 0 0 7rem; width: 7rem; height: 10.5rem; }
-.book .cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; background: var(--wash); box-shadow: 0 1px 3px rgba(20, 38, 63, 0.3), 0 4px 10px rgba(20, 38, 63, 0.12); }
+.book .cover { flex: 0 0 5.75rem; width: 5.75rem; aspect-ratio: 2 / 3; }
+.book .cover img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; background: var(--wash); box-shadow: 0 1px 3px rgba(20, 38, 63, 0.3), 0 4px 10px rgba(20, 38, 63, 0.12); }
 .cover--blank {
-  display: flex; align-items: center; justify-content: center; padding: 0.5rem; overflow: hidden; text-align: center;
-  border-radius: 4px; background: linear-gradient(160deg, #1f3a5f 0%, var(--navy) 100%); color: var(--navy-text);
+  border-radius: 4px; padding: 0.5rem; overflow: hidden; text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #1f3a5f 0%, var(--navy) 100%); color: var(--navy-text);
   font-family: var(--serif); font-size: 0.8rem; line-height: 1.3; overflow-wrap: anywhere;
 }
-.title-img { display: inline-block; vertical-align: middle; max-width: 100%; height: auto; }
+.book .meta { min-width: 0; }
+.book p { margin: 0; }
+.book-title { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; line-height: 1.35; color: var(--navy); overflow-wrap: anywhere; }
+.book-title :lang(ml) { font-weight: 600; line-height: 1.5; }
+.title-img { display: inline-block; max-width: 100%; height: auto; }
+.book-sub, .book-en { margin-top: 0.15rem; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+.book-en { font-style: italic; }
+.book-author { margin-top: 0.5rem; font-size: 0.95rem; }
+.book-year, .book-note { margin-top: 0.1rem; font-size: 0.85rem; color: var(--muted); }
 
 /* ---------- footer ---------- */
 .site-footer { background: var(--navy); color: var(--navy-muted); font-size: 0.93rem; }
