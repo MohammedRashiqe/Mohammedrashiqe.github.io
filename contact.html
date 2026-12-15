@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Mohammed Rashiqe</title>
+  <meta name="description" content="Contact Mohammed Rashiqe by email or LinkedIn, or book a meeting.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self' https://calendar.google.com; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">Mohammed Rashiqe</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="research.html">Research</a></li>
+          <li><a href="contact.html" aria-current="page">Contact</a></li>
+          <li><a href="cv.html">CV</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Contact</h1>
+    <p class="lede">Email is the best way to reach me.</p>
+
+    <ul class="contact-list">
+      <li><span class="label">Email</span> <a href="mailto:rashiqekv@gmail.com">rashiqekv@gmail.com</a></li>
+      <li><span class="label">LinkedIn</span> <a href="https://www.linkedin.com/in/mohammed-rashiqe-kv-09885a1b1/" rel="noopener">linkedin.com/in/mohammed-rashiqe-kv-09885a1b1<span class="visually-hidden"> (external site)</span></a></li>
+    </ul>
+
+    <h2 id="meeting">Schedule a meeting</h2>
+    <p>You can book a one-hour meeting with me. Availability:</p>
+    <ul class="rules">
+      <li>Monday to Saturday. Sundays are not available.</li>
+      <li>One slot per day, 9:00 PM to 10:00 PM <mark class="todo-inline">[TIME ZONE: TO BE CONFIRMED BY SITE OWNER]</mark>.</li>
+    </ul>
+
+    <!--
+      ====================================================================
+      BOOKING URL: PASTE IT HERE  (data-booking-url, on the next line)
+      ====================================================================
+      1. Create the appointment schedule in Google Calendar (the step-by-step
+         settings are in BOOKING-SETUP.md in the Rashiqe folder, one level up
+         from this website folder).
+      2. In Google Calendar, hover the booking page under "Booking pages" and
+         click "Copy link". Paste that link between the quotes below, replacing
+         PASTE_GOOGLE_CALENDAR_BOOKING_URL_HERE.
+         Accepted: https://calendar.google.com/calendar/appointments/schedules/...
+                or https://calendar.app.google/...   (link button only, no embed)
+      3. Replace the orange TIME ZONE marker above with the real time zone.
+      Until a valid link is pasted, visitors see the orange placeholder box.
+    -->
+    <div id="booking" class="booking" data-booking-url="PASTE_GOOGLE_CALENDAR_BOOKING_URL_HERE">
+      <div id="booking-placeholder" class="todo" role="note">
+        <p><strong class="flag">PLACEHOLDER</strong> Online booking is not connected yet.</p>
+        <p>Until it is, please email <a href="mailto:rashiqekv@gmail.com">rashiqekv@gmail.com</a> to arrange a time.</p>
+        <p>Site owner: paste your Google Calendar booking-page link into the <code>data-booking-url</code> attribute of the <code>&lt;div id="booking"&gt;</code> in <code>contact.html</code>. This box is replaced by the booking button as soon as a valid link is there.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="bar">
+      <p>&copy; 2026 Mohammed Rashiqe</p>
+      <p>No cookies, no analytics, no tracking scripts.</p>
+    </div>
+  </footer>
+</body>
+</html>
