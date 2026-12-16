@@ -76,7 +76,7 @@ a:hover { color: var(--link-hover); text-decoration-thickness: 0.14em; }
 }
 
 .brand {
-  font-family: var(--serif); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.01em;
+  font-family: var(--serif); font-size: 1.75rem; font-weight: 700; letter-spacing: 0.01em;
   color: #fff; text-decoration: none; padding: 0.2rem 0; margin-right: auto;
 }
 .brand:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
@@ -100,16 +100,44 @@ a:hover { color: var(--link-hover); text-decoration-thickness: 0.14em; }
 .search-open:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .search-open svg { width: 1.3rem; height: 1.3rem; }
 
+.menu-toggle {
+  display: none; flex: none; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: var(--navy-text); cursor: pointer; transition: background-color 0.15s ease;
+}
+.menu-toggle:hover, .menu-toggle[aria-expanded="true"] { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.menu-toggle svg { width: 1.75rem; height: 1.75rem; }
+
+@media (min-width: 58.01rem) and (max-width: 66rem) {
+  .site-nav a { padding: 0.55rem 0.8rem; }   /* keeps name, links and search on one line */
+}
+
 @media (max-width: 58rem) {
   .site-header .bar {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand search" "nav nav";
     padding-top: 0.6rem; padding-bottom: 0.7rem;
   }
-  .brand { grid-area: brand; font-size: 1.3rem; }
+  .brand { grid-area: brand; font-size: 1.6rem; }
   .search-open { grid-area: search; }
   .site-nav { grid-area: nav; }
   .site-nav ul { justify-content: flex-start; gap: 0.2rem 0.3rem; }
   .site-nav a { padding: 0.65rem 0.8rem; }   /* comfortable touch target */
+}
+
+/* phones: three-line menu button, name, search; the links drop down when the button is tapped */
+@media (max-width: 40rem) {
+  .site-header .bar {
+    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand search" "nav nav nav";
+    align-content: center; gap: 0 0.125rem; min-height: 84px; padding: 0.75rem 0.5rem;
+  }
+  .menu-toggle { display: inline-flex; grid-area: menu; }
+  .brand { font-size: clamp(1.2rem, calc((100vw - 7.25rem) / 10.9), 1.6rem); line-height: 1.25; }
+  .site-nav ul { flex-direction: column; gap: 0.15rem; padding-top: 0.6rem; }
+  .site-nav a { display: block; padding: 0.75rem 0.85rem; border-radius: 10px; }
+  .bar.has-menu:not(.nav-open) .site-nav { display: none; }
+}
+@media (max-width: 40rem) and (scripting: enabled) {
+  .bar:not(.nav-open) .site-nav { display: none; }   /* closed from the first paint, before the script loads */
 }
 
 /* ---------- search box ---------- */

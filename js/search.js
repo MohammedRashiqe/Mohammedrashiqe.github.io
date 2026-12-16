@@ -1,4 +1,43 @@
-/* Site search: a button in the header that searches the text of this site's own pages.
+/* Header buttons: the three-line menu on phones, and site search. */
+
+/* Phone menu. The button only shows on narrow screens (see style.css). */
+(function () {
+  'use strict';
+
+  var bar = document.querySelector('.site-header .bar');
+  var nav = bar && bar.querySelector('.site-nav');
+  if (!nav) return;
+
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'menu-toggle';
+  button.setAttribute('aria-label', 'Menu');
+  button.setAttribute('aria-expanded', 'false');
+  if (!nav.id) nav.id = 'site-menu';
+  button.setAttribute('aria-controls', nav.id);
+  button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  bar.insertBefore(button, bar.firstChild);
+  bar.classList.add('has-menu');
+
+  function set(open) {
+    bar.classList.toggle('nav-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+
+  button.addEventListener('click', function () { set(!bar.classList.contains('nav-open')); });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) set(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (!bar.contains(e.target) || e.target.closest('.search-open')) set(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && bar.classList.contains('nav-open')) { set(false); button.focus(); }
+  });
+  window.addEventListener('pageshow', function () { set(false); }); // closed again after the Back button
+})();
+
+/* Site search: searches the text of this site's own pages.
  *
  * Nothing is sent anywhere. The first time the search box is opened, the browser
  * downloads the site's pages and searches them locally. There is no index to
