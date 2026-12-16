@@ -1,7 +1,7 @@
 /* Booking widget for contact.html.
  *
  * Reads data-booking-url from #booking. If it is a real Google Calendar
- * appointment-schedule link, the orange placeholder is replaced by an
+ * appointment-schedule link, the fallback email link is replaced by an
  * "Open booking page" button and (for embeddable links) a button that loads
  * the booking calendar into the page on request. Nothing from Google is
  * loaded until the visitor asks for it.
@@ -40,7 +40,6 @@
   }
 
   var wrap = el('div');
-  wrap.appendChild(el('p', null, 'Choose a free slot on the booking page.'));
 
   var row = el('div', 'button-row');
   var open = el('a', 'button', 'Open booking page');
@@ -51,7 +50,7 @@
 
   var frameBox = null;
   if (embeddable) {
-    var toggle = el('button', 'button button--secondary', 'Show the calendar on this page');
+    var toggle = el('button', 'button button--secondary', 'Show calendar');
     toggle.type = 'button';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', 'booking-frame');
@@ -74,8 +73,10 @@
         frameBox.appendChild(frame);
       }
       frameBox.hidden = !show;
+      if (show) frameBox.scrollIntoView({ block: 'nearest' });
+      else toggle.scrollIntoView({ block: 'nearest' });
       toggle.setAttribute('aria-expanded', String(show));
-      toggle.textContent = show ? 'Hide the calendar' : 'Show the calendar on this page';
+      toggle.textContent = show ? 'Hide calendar' : 'Show calendar';
     });
   }
 
@@ -85,7 +86,7 @@
       el(
         'p',
         'note',
-        'Showing the calendar here loads content from Google (calendar.google.com), which may set cookies. This site itself sets none.'
+        'Opening the calendar loads content from Google, which may set cookies. This site sets none.'
       )
     );
     wrap.appendChild(frameBox);

@@ -1,4 +1,4 @@
-/* Small scripts for every page: the three-line menu on phones, the Email button, and site search. */
+/* Small scripts for every page: the menu on phones, the Email button, and site search. */
 
 /* Email button. On a computer a mailto: link looks dead to anyone who reads mail in the
  * browser, so it opens a few choices instead. Phones keep the plain mailto: link. */
@@ -30,6 +30,7 @@
   var app = el('a', 'button button--secondary', 'Open mail app');
   app.href = 'mailto:' + address;
   var copy = el('button', 'button button--secondary', 'Copy address');
+  copy.setAttribute('aria-live', 'polite');
   copy.type = 'button';
   var close = el('button', 'email-close', 'Close');
   close.type = 'button';
@@ -101,6 +102,9 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && bar.classList.contains('nav-open')) { set(false); button.focus(); }
   });
+  bar.addEventListener('focusout', function (event) {
+    if (event.relatedTarget && !bar.contains(event.relatedTarget)) set(false);
+  });
   window.addEventListener('pageshow', function () { set(false); }); // closed again after the Back button
 })();
 
@@ -121,8 +125,8 @@
     { file: 'index.html', name: 'Home', items: '.home-main p, .facts > li', title: '.what' },
     { file: 'research.html', name: 'Research', items: '.entries > li', title: '.title' },
     { file: 'reading-list.html', name: 'Reading List', items: '.book', title: '.book-title' },
-    { file: 'contact.html', name: 'Connect', items: '.connect > li, #meeting', title: '.name' },
-    { file: 'cv.html', name: 'CV', items: 'h1', title: null }
+    { file: 'contact.html', name: 'Connect', items: '.connect > li, .panel', title: '.name, #meeting' },
+    { file: 'cv.html', name: 'CV', items: '.page-head', title: 'h1' }
   ];
   var MAX_RESULTS = 30;
 
@@ -138,12 +142,12 @@
 
   function textOf(node) {
     var copy = node.cloneNode(true);
-    copy.querySelectorAll('.visually-hidden, svg, [aria-hidden="true"], .size').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('.visually-hidden, [aria-hidden="true"], .size').forEach(function (n) { n.remove(); });
     copy.querySelectorAll('img[alt]').forEach(function (n) {
       if (n.closest('.cover')) n.remove();
       else n.replaceWith(document.createTextNode(' ' + n.alt + ' '));
     });
-    copy.querySelectorAll('br, p, div, li, span').forEach(function (n) { n.after(document.createTextNode(' ')); });
+    copy.querySelectorAll('br, p, div, li, span, h1, h2, h3, time').forEach(function (n) { n.after(document.createTextNode(' ')); });
     return copy.textContent.replace(/\s+/g, ' ').replace(/\s+([.,;:)])/g, '$1').trim();
   }
 
@@ -190,6 +194,72 @@
   open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
   bar.appendChild(open);
 
+  // Filter the books already on this page. Keep their DOM order and search result IDs stable.
+  function setupBookFilter() {
+    var box = document.querySelector('.book-filter');
+    if (!box) return;
+    var field = box.querySelector('input');
+    var clear = box.querySelector('button');
+    var message = document.querySelector('.book-status');
+    var groups = Array.from(document.querySelectorAll('section[aria-labelledby^="read-"]'), function (section) {
+      var id = section.getAttribute('aria-labelledby');
+      var back = el('a', 'year-return', 'All years');
+      back.href = '#top';
+      section.querySelector('h2').after(back);
+      var books = Array.from(section.querySelectorAll('.book'), function (card) {
+        return { card: card, key: norm(textOf(card.querySelector('.meta'))) };
+      });
+      var link = document.querySelector('.year-jump a[href="#' + id + '"]');
+      return {
+        section: section, books: books, count: section.querySelector('.count'), id: id,
+        link: link, label: link.querySelector('.year-count'), bar: link.querySelector('meter')
+      };
+    });
+    box.hidden = false;
+
+    function update() {
+      var query = norm(field.value);
+      var words = query.split(' ');
+      var found = 0;
+      clear.hidden = !field.value;
+      groups.forEach(function (group) {
+        var n = 0;
+        group.books.forEach(function (book) {
+          var match = words.every(function (word) { return book.key.includes(word); });
+          book.card.hidden = !match;
+          if (match) n++;
+        });
+        found += n;
+        group.section.hidden = !n;
+        group.count.textContent = n + (n === 1 ? ' book' : ' books');
+        group.label.textContent = group.count.textContent;
+        group.bar.value = n;
+        if (n) {
+          group.link.href = '#' + group.id;
+          group.link.removeAttribute('aria-disabled');
+        } else {
+          group.link.removeAttribute('href');
+          group.link.setAttribute('aria-disabled', 'true');
+        }
+      });
+      // Show each reading period's share of the current results.
+      groups.forEach(function (group) { group.bar.max = found || 1; });
+      message.textContent = !query ? '' : !found ? 'No books match. Try another title or author.' :
+        found === 1 ? '1 book found' : found + ' books found';
+    }
+    function reset() { field.value = ''; update(); }
+    field.addEventListener('input', update);
+    field.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && field.value) { event.preventDefault(); reset(); }
+    });
+    clear.addEventListener('click', function () { reset(); field.focus(); });
+    window.addEventListener('pageshow', update);
+    // A site search may point to a currently filtered-out item.
+    return function (target) { if (target.closest('[hidden]')) reset(); };
+  }
+  var revealBook = setupBookFilter();
+
+
   var dialog = el('dialog', 'search-dialog');
   dialog.setAttribute('aria-label', 'Search this site');
   var top = el('div', 'search-bar');
@@ -216,7 +286,25 @@
     var mine = ++run;
     var q = norm(input.value);
     results.textContent = '';
-    if (!q) { status.textContent = 'Type a title, an author or a topic.'; return; }
+    if (!q) {
+      status.textContent = 'Quick links';
+      [
+        ['Research', 'Publications', 'research.html#publications'],
+        ['Reading List', 'Books by year', 'reading-list.html'],
+        ['Connect', 'Schedule a meeting', 'contact.html#meeting'],
+        ['CV', 'Curriculum vitae', 'cv.html']
+      ].forEach(function (item) {
+        var link = el('a');
+        link.href = item[2];
+        link.appendChild(el('span', 'where', item[0]));
+        link.appendChild(el('span', 'what', item[1]));
+        var li = el('li');
+        li.appendChild(link);
+        results.appendChild(li);
+      });
+      return;
+    }
+    status.textContent = 'Searching…';
     load().then(function (items) {
       if (mine !== run) return; // the query changed while the pages were loading
       var words = q.split(' ');
@@ -252,7 +340,6 @@
     dialog.showModal();
     input.focus();
     input.select();
-    load().catch(function () {}); // start downloading while the visitor types
     show();
   });
   close.addEventListener('click', function () { dialog.close(); });
@@ -262,12 +349,19 @@
       var r = dialog.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
     } else if (e.target.closest('.search-results a')) {
-      dialog.close(); // a result on the current page only changes the #, so close by hand
+      dialog.close();
+      var link = e.target.closest('.search-results a');
+      if (link.href === location.href) jump();
     }
   });
   dialog.addEventListener('keydown', function (e) {
     // a search field uses the first Escape to clear itself; close in one press instead
     if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+    if (e.key === 'Enter' && e.target === input && norm(input.value) && results.firstChild) {
+      e.preventDefault();
+      results.querySelector('a').click();
+      return;
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     var links = Array.prototype.slice.call(results.querySelectorAll('a'));
     if (!links.length) return;
@@ -287,7 +381,10 @@
     var target = page && document.querySelectorAll(page.items)[Number(m[1])];
     if (!target) return;
     document.querySelectorAll('.search-hit').forEach(function (n) { n.classList.remove('search-hit'); });
+    if (revealBook) revealBook(target);
     target.classList.add('search-hit');
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'center' });
     setTimeout(function () { target.classList.remove('search-hit'); }, 4000);
   }

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/search.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
@@ -31,26 +31,35 @@
   <main id="main">
     <div class="page-head"><div class="frame">
     <h1>Curriculum Vitae</h1>
-    </div></div>
-
-    <div class="frame page-body">
+    <p class="lede">Mohammed Rashiqe &middot; 2 pages</p>
     <div class="button-row">
-      <a class="button" href="files/Mohammed-Rashiqe-CV.pdf" download="Mohammed-Rashiqe-CV.pdf"><span aria-hidden="true">&darr;</span> Download CV (PDF, 300 KB)</a>
+      <a class="button" href="files/Mohammed-Rashiqe-CV.pdf" download="Mohammed-Rashiqe-CV.pdf">Download CV (PDF, 300 KB)</a>
       <a class="button button--secondary" href="files/Mohammed-Rashiqe-CV.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a>
     </div>
+    </div></div>
 
+    <div class="frame page-body cv-body">
     <div class="cv-viewer">
       <iframe src="files/Mohammed-Rashiqe-CV.pdf#view=FitH" title="Curriculum vitae of Mohammed Rashiqe (PDF, 2 pages)">
         <p>Your browser cannot show the PDF here. <a href="files/Mohammed-Rashiqe-CV.pdf">Open the CV as a PDF</a>.</p>
       </iframe>
     </div>
-    <p class="cv-small-note note">The CV viewer is hidden on small screens. Use the buttons above to open or download the PDF.</p>
+    <nav class="cv-mobile" aria-labelledby="cv-explore">
+      <h2 id="cv-explore">On this site</h2>
+      <ul>
+        <li><a href="index.html#education">Education</a></li>
+        <li><a href="research.html#publications">Publications</a></li>
+        <li><a href="research.html#presentations">Paper presentations</a></li>
+        <li><a href="research.html#articles">Online articles</a></li>
+      </ul>
+    </nav>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="bar">
       <p>&copy; 2026 Mohammed Rashiqe</p>
+      <a href="#top">Back to top</a>
     </div>
   </footer>
 </body>

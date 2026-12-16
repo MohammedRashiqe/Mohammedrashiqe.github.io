@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 640" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2=".04" y2="1">
+      <stop stop-color="#b58b4b" stop-opacity=".63"/>
+      <stop offset=".72" stop-color="#b58b4b" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#b58b4b" stop-opacity="0"/>
+    </linearGradient>
+    <path id="curve" d="M-24-20C-82 76 147 110 62 232S-53 392 103 443 251 573 220 690"/>
+    <g id="set" stroke="white">
+      <use xlink:href="#curve"/>
+      <use xlink:href="#curve" x="17"/>
+      <use xlink:href="#curve" x="34"/>
+      <use xlink:href="#curve" x="51"/>
+      <use xlink:href="#curve" x="68"/>
+    </g>
+    <mask id="lines">
+      <use xlink:href="#set" x="75"/>
+      <use xlink:href="#set" x="160"/>
+      <use xlink:href="#set" x="245"/>
+      <use xlink:href="#set" x="330"/>
+      <use xlink:href="#set" x="415"/>
+      <use xlink:href="#set" x="500"/>
+      <use xlink:href="#set" x="585"/>
+      <use xlink:href="#set" x="670"/>
+    </mask>
+  </defs>
+  <rect width="620" height="640" fill="url(#fade)" mask="url(#lines)"/>
+</svg>

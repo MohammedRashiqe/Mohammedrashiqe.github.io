@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/search.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
@@ -31,12 +31,29 @@
   <main id="main">
     <div class="page-head"><div class="frame">
     <h1>Reading List</h1>
-    <p class="lede">Books I have read, grouped by the year I read them. </p>
-    <ul class="jump" aria-label="On this page">
-      <li><a href="#read-2026">Read in 2026 (57)</a></li>
-      <li><a href="#read-2025">Read in 2025 (31)</a></li>
-      <li><a href="#read-earlier">Read before 2025 (34)</a></li>
+    <p class="lede">122 books, grouped by the year I read them.</p>
+    <div class="book-tools">
+    <ul class="jump year-jump" aria-label="Jump to a reading period">
+      <li><a href="#read-2026">
+        <span class="year-name">2026</span> <span class="year-count">57 books</span>
+        <meter aria-hidden="true" min="0" max="122" value="57"></meter>
+      </a></li>
+      <li><a href="#read-2025">
+        <span class="year-name">2025</span> <span class="year-count">31 books</span>
+        <meter aria-hidden="true" min="0" max="122" value="31"></meter>
+      </a></li>
+      <li><a href="#read-earlier">
+        <span class="year-name">Before 2025</span> <span class="year-count">34 books</span>
+        <meter aria-hidden="true" min="0" max="122" value="34"></meter>
+      </a></li>
     </ul>
+    <div class="book-filter" hidden>
+      <label class="visually-hidden" for="book-query">Filter by title or author</label>
+      <input type="search" id="book-query" placeholder="Filter by title or author" autocomplete="off">
+      <button type="button" hidden>Clear</button>
+    </div>
+    </div>
+    <p class="book-status" role="status"></p>
     </div></div>
 
     <div class="frame page-body">
@@ -1107,6 +1124,7 @@
   <footer class="site-footer">
     <div class="bar">
       <p>&copy; 2026 Mohammed Rashiqe</p>
+      <a href="#top">Back to top</a>
     </div>
   </footer>
 </body>
