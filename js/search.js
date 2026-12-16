@@ -1,0 +1,191 @@
+/* Site search: a button in the header that searches the text of this site's own pages.
+ *
+ * Nothing is sent anywhere. The first time the search box is opened, the browser
+ * downloads the site's pages and searches them locally. There is no index to
+ * maintain: whatever the pages say is what can be found.
+ */
+(function () {
+  'use strict';
+
+  var bar = document.querySelector('.site-header .bar');
+  if (!bar || !window.HTMLDialogElement || !window.fetch) return; // no button if it cannot work
+
+  // What counts as one search result on each page. "title" picks the bold first line.
+  var PAGES = [
+    { file: 'index.html', name: 'Home', items: '.home-main p, .facts > li', title: '.what' },
+    { file: 'research.html', name: 'Research', items: '.entries > li', title: '.title' },
+    { file: 'reading-list.html', name: 'Reading List', items: '.book', title: '.book-title' },
+    { file: 'contact.html', name: 'Connect', items: '.connect > li, #meeting', title: '.name' },
+    { file: 'cv.html', name: 'CV', items: 'h1', title: null }
+  ];
+  var MAX_RESULTS = 30;
+
+  function norm(s) {
+    return s
+      .normalize('NFKD')
+      .replace(/[̀-ًͯ-ْ‌‍]/g, '') // Latin accents, Arabic vowel marks, joiners
+      .toLowerCase()
+      .replace(/[‘’']/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function textOf(node) {
+    var copy = node.cloneNode(true);
+    copy.querySelectorAll('.visually-hidden, svg, [aria-hidden="true"], .size').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('img[alt]').forEach(function (n) {
+      if (n.closest('.cover')) n.remove();
+      else n.replaceWith(document.createTextNode(' ' + n.alt + ' '));
+    });
+    copy.querySelectorAll('br, p, div, li, span').forEach(function (n) { n.after(document.createTextNode(' ')); });
+    return copy.textContent.replace(/\s+/g, ' ').replace(/\s+([.,;:)])/g, '$1').trim();
+  }
+
+  function clip(s, n) {
+    return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
+  }
+
+  var index = null; // promise of [{page, n, title, text, key, titleKey}]
+
+  function load() {
+    if (index) return index;
+    index = Promise.all(PAGES.map(function (page) {
+      return fetch(page.file).then(function (r) {
+        if (!r.ok) throw new Error(page.file + ': ' + r.status);
+        return r.text();
+      }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.prototype.map.call(doc.querySelectorAll(page.items), function (el, n) {
+          var text = textOf(el);
+          var t = page.title && el.querySelector(page.title);
+          var title = t ? textOf(t) : text;
+          return { page: page, n: n, title: title, text: text, key: norm(page.name + ' ' + text), titleKey: t ? norm(title) : '' }; // untitled items (bio paragraphs) rank last
+        });
+      });
+    })).then(function (lists) {
+      return Array.prototype.concat.apply([], lists);
+    });
+    index.catch(function () { index = null; }); // let the next try download again
+    return index;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  var open = el('button', 'search-open');
+  open.type = 'button';
+  open.setAttribute('aria-label', 'Search this site');
+  open.setAttribute('aria-haspopup', 'dialog');
+  open.title = 'Search';
+  open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  bar.appendChild(open);
+
+  var dialog = el('dialog', 'search-dialog');
+  dialog.setAttribute('aria-label', 'Search this site');
+  var top = el('div', 'search-bar');
+  var input = el('input', 'search-input');
+  input.type = 'search';
+  input.placeholder = 'Search research, books, pages…';
+  input.setAttribute('aria-label', 'Search this site');
+  input.autocomplete = 'off';
+  var close = el('button', 'search-close', 'Close');
+  close.type = 'button';
+  top.appendChild(input);
+  top.appendChild(close);
+  var status = el('p', 'search-status');
+  status.setAttribute('role', 'status');
+  var results = el('ul', 'search-results');
+  dialog.appendChild(top);
+  dialog.appendChild(status);
+  dialog.appendChild(results);
+  document.body.appendChild(dialog);
+
+  var run = 0;
+
+  function show() {
+    var mine = ++run;
+    var q = norm(input.value);
+    results.textContent = '';
+    if (!q) { status.textContent = 'Type a title, an author or a topic.'; return; }
+    load().then(function (items) {
+      if (mine !== run) return; // the query changed while the pages were loading
+      var words = q.split(' ');
+      var found = items.filter(function (it) {
+        return words.every(function (w) { return it.key.indexOf(w) !== -1; });
+      });
+      found.forEach(function (it) {
+        it.score = it.titleKey.indexOf(q) !== -1 ? 0 : words.every(function (w) { return it.titleKey.indexOf(w) !== -1; }) ? 1 : 2;
+      });
+      found.sort(function (a, b) { return a.score - b.score; });
+      results.textContent = '';
+      if (!found.length) { status.textContent = 'Nothing found for “' + input.value.trim() + '”.'; return; }
+      status.textContent = found.length + (found.length === 1 ? ' result' : ' results') +
+        (found.length > MAX_RESULTS ? ', showing the first ' + MAX_RESULTS : '');
+      found.slice(0, MAX_RESULTS).forEach(function (it) {
+        var a = el('a');
+        a.href = it.page.file + '#find-' + it.n;
+        a.appendChild(el('span', 'where', it.page.name));
+        a.appendChild(el('span', 'what', clip(it.title, 140)));
+        var rest = it.text === it.title ? '' : it.text.replace(it.title, ' ').replace(/\s+/g, ' ').trim();
+        if (rest) a.appendChild(el('span', 'more', clip(rest, 140)));
+        var li = el('li');
+        li.appendChild(a);
+        results.appendChild(li);
+      });
+    }, function () {
+      if (mine !== run) return;
+      status.textContent = 'Search could not load. Check your connection and try again.';
+    });
+  }
+
+  open.addEventListener('click', function () {
+    dialog.showModal();
+    input.focus();
+    input.select();
+    load().catch(function () {}); // start downloading while the visitor types
+    show();
+  });
+  close.addEventListener('click', function () { dialog.close(); });
+  input.addEventListener('input', show);
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) {
+      var r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    } else if (e.target.closest('.search-results a')) {
+      dialog.close(); // a result on the current page only changes the #, so close by hand
+    }
+  });
+  dialog.addEventListener('keydown', function (e) {
+    // a search field uses the first Escape to clear itself; close in one press instead
+    if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var links = Array.prototype.slice.call(results.querySelectorAll('a'));
+    if (!links.length) return;
+    var i = links.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+    e.preventDefault();
+    if (i < 0) input.focus();
+    else links[Math.min(i, links.length - 1)].focus();
+  });
+
+  // Arriving from a result (page.html#find-12): scroll to that item and outline it.
+  function jump() {
+    var m = /^#find-(\d+)$/.exec(location.hash);
+    if (!m) return;
+    var file = location.pathname.split('/').pop() || 'index.html';
+    if (file.indexOf('.') === -1) file += '.html';
+    var page = PAGES.filter(function (p) { return p.file === file; })[0];
+    var target = page && document.querySelectorAll(page.items)[Number(m[1])];
+    if (!target) return;
+    document.querySelectorAll('.search-hit').forEach(function (n) { n.classList.remove('search-hit'); });
+    target.classList.add('search-hit');
+    target.scrollIntoView({ block: 'center' });
+    setTimeout(function () { target.classList.remove('search-hit'); }, 4000);
+  }
+  window.addEventListener('hashchange', jump);
+  if (document.readyState === 'complete') jump();
+  else window.addEventListener('load', jump);
+})();
