@@ -1,4 +1,71 @@
-/* Header buttons: the three-line menu on phones, and site search. */
+/* Small scripts for every page: the three-line menu on phones, the Email button, and site search. */
+
+/* Email button. On a computer a mailto: link looks dead to anyone who reads mail in the
+ * browser, so it opens a few choices instead. Phones keep the plain mailto: link. */
+(function () {
+  'use strict';
+
+  if (!window.HTMLDialogElement) return; // the plain mailto: link keeps working
+  var links = document.querySelectorAll('.social a[href^="mailto:"], .connect a[href^="mailto:"]');
+  if (!links.length) return;
+
+  var address = links[0].getAttribute('href').slice(7);
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  var dialog = el('dialog', 'email-dialog', '');
+  dialog.setAttribute('aria-labelledby', 'email-title');
+  var title = el('p', 'email-title', 'Email me');
+  title.id = 'email-title';
+  var shown = el('p', 'email-address', address);
+  var gmail = el('a', 'button', 'Write in Gmail');
+  gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address);
+  gmail.target = '_blank';
+  gmail.rel = 'noopener noreferrer';
+  var app = el('a', 'button button--secondary', 'Open mail app');
+  app.href = 'mailto:' + address;
+  var copy = el('button', 'button button--secondary', 'Copy address');
+  copy.type = 'button';
+  var close = el('button', 'email-close', 'Close');
+  close.type = 'button';
+  [title, shown, gmail, app, copy, close].forEach(function (n) { dialog.appendChild(n); });
+  document.body.appendChild(dialog);
+
+  copy.addEventListener('click', function () {
+    function select() { // clipboard not available: highlight the address instead
+      var range = document.createRange();
+      range.selectNodeContents(shown);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copy.textContent = 'Press Ctrl+C to copy';
+    }
+    if (!navigator.clipboard) return select();
+    navigator.clipboard.writeText(address).then(function () { copy.textContent = 'Copied'; }, select);
+  });
+  [gmail, app, close].forEach(function (n) {
+    n.addEventListener('click', function () { dialog.close(); });
+  });
+  dialog.addEventListener('click', function (e) {
+    if (e.target !== dialog) return;
+    var r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+
+  Array.prototype.forEach.call(links, function (link) {
+    link.addEventListener('click', function (e) {
+      if (window.matchMedia('(pointer: coarse)').matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      copy.textContent = 'Copy address';
+      dialog.showModal();
+    });
+  });
+})();
 
 /* Phone menu. The button only shows on narrow screens (see style.css). */
 (function () {
