@@ -1,5 +1,4 @@
-/* Reading List: tap a book to read my comment and rating. The book's cover turns like a page and a page-turning
- * sound plays (it can be switched off in the box; the choice is remembered on this device).
+/* Reading List: tap a book to read my comment and rating. The book's cover turns like a page to show it.
  *
  * Every book with a comment carries it in the page as a <details> block, so it still reads without JavaScript.
  * This script swaps that block for a button and shows the comment in a dialog.
@@ -36,22 +35,7 @@
     block.replaceWith(button);
   });
 
-  // 2. The sound. Nothing is stored unless the visitor switches it off or on again.
-  var audio = new Audio('audio/page-turn.mp3');
-  audio.preload = 'auto';
-  function soundOn() {
-    try { return localStorage.getItem('page-sound') !== 'off'; } catch (e) { return true; }
-  }
-  function turnSound() {
-    if (!soundOn()) return;
-    try {
-      audio.currentTime = 0;
-      var played = audio.play();
-      if (played && played.catch) played.catch(function () {}); // the browser may refuse; the page works without it
-    } catch (e) { /* no sound */ }
-  }
-
-  // 3. The box: a page with the comment, and the cover lying on top of it until it turns away.
+  // 2. The box: a page with the comment, and the cover lying on top of it until it turns away.
   var dialog = el('dialog', 'book-dialog');
   var stage = el('div', 'book-stage');
   var sheet = el('div', 'book-sheet');
@@ -59,8 +43,6 @@
   var meta = el('div', 'sheet-meta');
   var body = el('div', 'sheet-body');
   var text = el('p', 'sheet-comment');
-  var sound = el('button', 'sound-toggle');
-  sound.type = 'button';
   var close = el('button', 'sheet-close', 'Close');
   close.type = 'button';
   var leaf = el('div', 'leaf');
@@ -73,20 +55,11 @@
   body.setAttribute('role', 'region');
   body.setAttribute('aria-label', 'My comment');
   add(body, [el('p', 'sheet-label', 'My comment'), text]);
-  add(sheet, [add(el('div', 'sheet-head'), [thumb, meta]), body, add(el('div', 'sheet-foot'), [sound, close])]);
+  add(sheet, [add(el('div', 'sheet-head'), [thumb, meta]), body, add(el('div', 'sheet-foot'), [close])]);
   add(leaf, [front, back]);
   add(stage, [sheet, leaf]);
   dialog.appendChild(stage);
   document.body.appendChild(dialog);
-
-  function paintSound() { sound.textContent = 'Page sound: ' + (soundOn() ? 'on' : 'off'); }
-  paintSound();
-  sound.addEventListener('click', function () {
-    var on = !soundOn();
-    try { localStorage.setItem('page-sound', on ? 'on' : 'off'); } catch (e) { /* not stored */ }
-    paintSound();
-    if (on) turnSound();
-  });
 
   var state = 'closed'; // closed, opening, open, closing
   var origin = null;    // the button to return to
@@ -155,7 +128,6 @@
     dialog.classList.toggle('is-opening', turns);
     dialog.showModal();
     close.focus({ preventScroll: true });
-    turnSound();
     if (turns) skip = afterTurn(leaf, 'leaf-open', opened);
     else opened();
   }
@@ -166,7 +138,6 @@
     if (reduced.matches) { dialog.close(); return; }
     state = 'closing';
     dialog.classList.add('is-closing');
-    turnSound();
     skip = afterTurn(leaf, 'leaf-close', function () { dialog.close(); });
   }
 
