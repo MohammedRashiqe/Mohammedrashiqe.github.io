@@ -140,9 +140,11 @@
       .trim();
   }
 
-  function textOf(node) {
+  // The plain text of a node, without hidden helper text. `skip` is an optional selector of parts to leave out too.
+  function textOf(node, skip) {
     var copy = node.cloneNode(true);
-    copy.querySelectorAll('.visually-hidden, [aria-hidden="true"], .size').forEach(function (n) { n.remove(); });
+    // the rating line and the "My comment" label are controls, not content; the comment text itself stays searchable
+    copy.querySelectorAll('.visually-hidden, [aria-hidden="true"], .size, .book-rating, .book-comment > summary' + (skip ? ', ' + skip : '')).forEach(function (n) { n.remove(); });
     copy.querySelectorAll('img[alt]').forEach(function (n) {
       if (n.closest('.cover')) n.remove();
       else n.replaceWith(document.createTextNode(' ' + n.alt + ' '));
@@ -207,7 +209,7 @@
       back.href = '#top';
       section.querySelector('h2').after(back);
       var books = Array.from(section.querySelectorAll('.book'), function (card) {
-        return { card: card, key: norm(textOf(card.querySelector('.meta'))) };
+        return { card: card, key: norm(textOf(card.querySelector('.meta'), '.book-comment')) }; // title and author only, not my comment
       });
       var link = document.querySelector('.year-jump a[href="#' + id + '"]');
       return {
