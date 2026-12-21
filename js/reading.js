@@ -1,4 +1,4 @@
-/* Reading List: tap a book to read my comment and rating. The book's cover turns like a page to show it.
+/* Reading List: tap a book to read my comment and rating in a simple pop-up.
  *
  * Every book with a comment carries it in the page as a <details> block, so it still reads without JavaScript.
  * This script swaps that block for a button and shows the comment in a dialog.
@@ -9,7 +9,6 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('.book.has-comment'));
   if (!cards.length || !window.HTMLDialogElement || !window.WeakMap) return;
 
-  var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var comments = new WeakMap();
 
   function el(tag, className, text) {
@@ -35,9 +34,8 @@
     block.replaceWith(button);
   });
 
-  // 2. The box: a page with the comment, and the cover lying on top of it until it turns away.
+  // 2. The pop-up: the book's details and my comment, one box that is filled in for whichever book is tapped.
   var dialog = el('dialog', 'book-dialog');
-  var stage = el('div', 'book-stage');
   var sheet = el('div', 'book-sheet');
   var thumb = el('div', 'sheet-cover');
   var meta = el('div', 'sheet-meta');
@@ -45,48 +43,17 @@
   var text = el('p', 'sheet-comment');
   var close = el('button', 'sheet-close', 'Close');
   close.type = 'button';
-  var leaf = el('div', 'leaf');
-  leaf.setAttribute('aria-hidden', 'true');
-  var front = el('div', 'leaf-face leaf-front');
-  var back = el('div', 'leaf-face leaf-back');
 
-  // a long comment scrolls inside the page on a small screen; this lets keyboard users reach it
+  // a long comment scrolls inside the box on a small screen; this lets keyboard users reach it
   body.tabIndex = 0;
   body.setAttribute('role', 'region');
   body.setAttribute('aria-label', 'My comment');
   add(body, [el('p', 'sheet-label', 'My comment'), text]);
   add(sheet, [add(el('div', 'sheet-head'), [thumb, meta]), body, add(el('div', 'sheet-foot'), [close])]);
-  add(leaf, [front, back]);
-  add(stage, [sheet, leaf]);
-  dialog.appendChild(stage);
+  dialog.appendChild(sheet);
   document.body.appendChild(dialog);
 
-  var state = 'closed'; // closed, opening, open, closing
-  var origin = null;    // the button to return to
-  var skip = null;      // finishes the animation that is running
-
-  // Runs `next` when the named animation on `node` ends, or after a fallback delay. Returns a function that runs it now.
-  function afterTurn(node, name, next) {
-    var finished = false;
-    var timer = setTimeout(finish, 1200);
-    function finish() {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      node.removeEventListener('animationend', onEnd);
-      next();
-    }
-    function onEnd(e) { if (e.target === node && e.animationName === name) finish(); }
-    node.addEventListener('animationend', onEnd);
-    return finish;
-  }
-
-  function copyImage(img, alt) {
-    var copy = img.cloneNode();
-    copy.removeAttribute('loading');
-    copy.alt = alt;
-    return copy;
-  }
+  var origin = null; // the button to return to
 
   function fill(card) {
     var source = card.querySelector('.meta');
@@ -100,60 +67,34 @@
     dialog.setAttribute('aria-labelledby', 'sheet-title');
     var img = card.querySelector('.cover img');
     thumb.textContent = '';
-    front.textContent = '';
     thumb.hidden = !img;
     if (img) {
-      thumb.appendChild(copyImage(img, img.alt));
-      front.appendChild(copyImage(img, ''));
-    } else {
-      front.appendChild(el('p', 'leaf-title', title.textContent));
+      var copy = img.cloneNode();
+      copy.removeAttribute('loading');
+      thumb.appendChild(copy);
     }
     text.textContent = comments.get(card);
     body.scrollTop = 0;
   }
 
-  function opened() {
-    state = 'open';
-    skip = null;
-    dialog.classList.remove('is-opening');
-  }
-
   function open(card, trigger) {
-    if (state !== 'closed') return;
+    if (dialog.open) return;
     fill(card);
     origin = trigger;
-    state = 'opening';
-    var turns = !reduced.matches;
-    dialog.classList.remove('is-closing');
-    dialog.classList.toggle('is-opening', turns);
     dialog.showModal();
     close.focus({ preventScroll: true });
-    if (turns) skip = afterTurn(leaf, 'leaf-open', opened);
-    else opened();
   }
 
-  function shut() {
-    if (state === 'closed' || state === 'closing') return;
-    if (state === 'opening' && skip) skip();
-    if (reduced.matches) { dialog.close(); return; }
-    state = 'closing';
-    dialog.classList.add('is-closing');
-    skip = afterTurn(leaf, 'leaf-close', function () { dialog.close(); });
-  }
-
-  dialog.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); // Escape
+  // Escape closes the dialog by itself; Close and a tap outside the box do the same.
   dialog.addEventListener('close', function () {
-    state = 'closed';
-    skip = null;
-    dialog.classList.remove('is-opening', 'is-closing');
     if (origin && document.contains(origin)) origin.focus({ preventScroll: true });
     origin = null;
   });
-  close.addEventListener('click', shut);
+  close.addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('click', function (e) {
     if (e.target !== dialog) return;
     var r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) shut();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
 
   // Tapping anywhere on a book with a comment opens it (the button does the same for the keyboard).
