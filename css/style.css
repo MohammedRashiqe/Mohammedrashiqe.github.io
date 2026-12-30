@@ -277,6 +277,12 @@ a, button { transition: background-color .18s, color .18s, border-color .18s; }
   font-family: "Anek Malayalam"; font-weight: 600; font-style: normal; font-display: swap;
   src: url("../fonts/AnekMalayalam-SemiBold.woff2") format("woff2");
 }
+/* Keep the Arabic letters in locally installed Nabi and use plain parentheses. */
+@font-face {
+  font-family: "Nabi";
+  src: local("Nabi");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
 :lang(ml) { font-family: "Anek Malayalam", "Noto Sans Malayalam", "Nirmala UI", Kartika, var(--sans); }
 .book-tools { justify-content: space-between; gap: 1.2rem 2.2rem; }
 .book-tools .year-jump {
@@ -352,6 +358,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .book p { margin: 0; }
 .book-title { font: 600 1.15rem/1.35 var(--serif); color: var(--navy); }
 .book-title :lang(ml) { font-weight: 600; line-height: 1.5; }
+.book-title :lang(ar) {
+  font-family: "Nabi", "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", serif;
+  font-weight: 400; line-height: 1.55; cursor: text;
+  display: inline-block; max-width: 100%; text-wrap: balance;
+}
 .book .book-sub, .book .book-en { margin-top: .28rem; font-size: .94rem; line-height: 1.42; color: var(--muted); }
 .book-en { font-style: italic; }
 .book .book-author { margin-top: .6rem; font-size: .985rem; line-height: 1.42; }

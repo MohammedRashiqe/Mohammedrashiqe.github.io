@@ -97,10 +97,11 @@
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
 
-  // Tapping anywhere on a book with a comment opens it (the button does the same for the keyboard).
+  // Tapping the card opens the comment. The button also supports keyboard users.
   document.addEventListener('click', function (e) {
     var card = e.target.closest && e.target.closest('.book.has-comment');
-    if (!card || !comments.has(card) || e.target.closest('a')) return;
+    // Let readers select the Arabic title with a double click or long press.
+    if (!card || !comments.has(card) || e.target.closest('a, .book-title [lang="ar"]')) return;
     var button = card.querySelector('.comment-open');
     var selection = window.getSelection && window.getSelection();
     if (selection && selection.type === 'Range' && !(button && button.contains(e.target))) return; // selecting text, not tapping
